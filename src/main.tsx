@@ -70,9 +70,9 @@ const fallbackContacts: ContactsPayload = {
   email: "red.queen.by@gmail.com",
   phone: "+37529123456",
   address: "ул. Розы Люксембург 95\nг.Минск",
-  telegram: "@lumEnary_By",
-  instagram: "@lumEnary_By",
-  youtube: "@lumEnary_By",
+  telegram: "@Lumenary_By",
+  instagram: "@Lumenary_By",
+  youtube: "@Lumenary_By",
   form: {
     title: "СВЯЗАТЬСЯ С НАМИ",
     fields: {
@@ -219,8 +219,8 @@ function Header({ navItems, activeKey }: { navItems: NavigationItem[]; activeKey
 
   return (
     <header className="site-header">
-      <Link className="brand" to="/" aria-label="lumEnary">
-        <img src={logoMain} alt="lumEnary" />
+      <Link className="brand" to="/" aria-label="Lumenary">
+        <img src={logoMain} alt="Lumenary" />
       </Link>
       <button
         className={`menu-toggle${isMenuOpen ? " open" : ""}`}
@@ -273,7 +273,7 @@ function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolean }) {
         style={heroPoster ? { backgroundImage: `url(${heroPoster})` } : undefined}
       >
         {videoUrl ? (
-          <VideoEmbed url={videoUrl} title="lumEnary showreel" poster={heroPoster} />
+          <VideoEmbed url={videoUrl} title="Lumenary showreel" poster={heroPoster} />
         ) : (
           <>
             <span className="play" aria-hidden="true" />
@@ -676,8 +676,8 @@ function Contacts({ contacts }: { contacts: ContactsPayload }) {
 function Footer({ contacts }: { contacts: ContactsPayload }) {
   return (
     <footer className="footer">
-      <Link className="footer-logo" to="/" aria-label="lumEnary">
-        <img src={logoMain} alt="lumEnary" />
+      <Link className="footer-logo" to="/" aria-label="Lumenary">
+        <img src={logoMain} alt="Lumenary" />
       </Link>
       <SocialLinks contacts={contacts} />
     </footer>
