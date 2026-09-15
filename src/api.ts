@@ -10,6 +10,7 @@ export function mediaUrl(value: string | null) {
 export type HomePayload = {
   hero: {
     title: string;
+    title_mobile: string;
     text: string;
     tags: string;
     image: string | null;

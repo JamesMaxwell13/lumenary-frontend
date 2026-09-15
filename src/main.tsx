@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes, useLocation, useParams, useSearchParams } from "react-router-dom";
 import logoMain from "../../design/logo-main.svg";
 import instIcon from "./assets/inst.svg";
+import phoneIcon from "./assets/phone.svg";
 import tgIcon from "./assets/tg.svg";
 import ytIcon from "./assets/yt.svg";
 import {
@@ -41,6 +42,7 @@ type NavigationItem = {
 const fallbackHome: HomePayload = {
   hero: {
     title: "ПРОДАКШН\nДЛЯ КИНО И\nРЕКЛАМЫ",
+    title_mobile: "ПРОДАКШН\nДЛЯ КИНО\nИ РЕКЛАМЫ",
     text: "Снимаем рекламу, клипы, сериалы, документальные и художественные фильмы. Ведём полный цикл проектов, включающий подготовку, съемки и постпродакшн.",
     tags: "кино / клипы / реклама / промо / reels /\nсъёмка / аренда /постпродакшн",
     image: null,
@@ -68,9 +70,9 @@ const fallbackContacts: ContactsPayload = {
   email: "red.queen.by@gmail.com",
   phone: "+37529123456",
   address: "ул. Розы Люксембург 95\nг.Минск",
-  telegram: "@Lumenary_By",
-  instagram: "@Lumenary_By",
-  youtube: "@Lumenary_By",
+  telegram: "@lumEnary_By",
+  instagram: "@lumEnary_By",
+  youtube: "@lumEnary_By",
   form: {
     title: "СВЯЗАТЬСЯ С НАМИ",
     fields: {
@@ -126,7 +128,7 @@ function App() {
 
   const navItems = useMemo<NavigationItem[]>(
     () => [
-      { key: "about", label: home.navigation.about, to: "/#about" },
+      { key: "about", label: home.navigation.about, to: "/#top" },
       { key: "services", label: home.navigation.services, to: "/#services" },
       { key: "projects", label: home.navigation.projects, to: "/projects" },
       { key: "rental", label: home.navigation.rental, to: "/rent" },
@@ -217,8 +219,8 @@ function Header({ navItems, activeKey }: { navItems: NavigationItem[]; activeKey
 
   return (
     <header className="site-header">
-      <Link className="brand" to="/" aria-label="Luminary">
-        <img src={logoMain} alt="Luminary" />
+      <Link className="brand" to="/" aria-label="lumEnary">
+        <img src={logoMain} alt="lumEnary" />
       </Link>
       <button
         className={`menu-toggle${isMenuOpen ? " open" : ""}`}
@@ -234,7 +236,14 @@ function Header({ navItems, activeKey }: { navItems: NavigationItem[]; activeKey
       </button>
       <nav className={isMenuOpen ? "open" : ""} id="primary-navigation" aria-label="Основная навигация">
         {navItems.map((item) => (
-          <Link className={activeKey === item.key ? "active" : ""} key={item.key} to={item.to}>
+          <Link
+            className={activeKey === item.key ? "active" : ""}
+            key={item.key}
+            to={item.to}
+            onClick={() => {
+              if (item.key === "about") window.scrollTo({ top: 0 });
+            }}
+          >
             {item.label}
           </Link>
         ))}
@@ -247,13 +256,16 @@ function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolean }) {
   const heroImage = mediaUrl(home.hero.image);
   const heroPoster = mediaUrl(home.hero.video_preview) ?? heroImage;
   const videoUrl = mediaUrl(home.hero.video_url || null);
+  const desktopTitle = multilineText(home.hero.title);
+  const mobileTitle = multilineText(home.hero.title_mobile || home.hero.title);
 
   return (
     <section className="hero" id="top">
       <div className="hero-copy" id="about">
-        <h1>{home.hero.title}</h1>
+        <h1 className="hero-title-desktop">{desktopTitle}</h1>
+        <h1 className="hero-title-mobile">{mobileTitle}</h1>
         <p>{home.hero.text}</p>
-        <div className="tags">{home.hero.tags}</div>
+        <div className="tags">{multilineText(home.hero.tags)}</div>
       </div>
       <div
         className={videoUrl ? "showreel has-video" : "showreel is-empty"}
@@ -261,7 +273,7 @@ function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolean }) {
         style={heroPoster ? { backgroundImage: `url(${heroPoster})` } : undefined}
       >
         {videoUrl ? (
-          <VideoEmbed url={videoUrl} title="Luminary showreel" poster={heroPoster} />
+          <VideoEmbed url={videoUrl} title="lumEnary showreel" poster={heroPoster} />
         ) : (
           <>
             <span className="play" aria-hidden="true" />
@@ -371,6 +383,11 @@ function ProjectsPage({
   return (
     <main className="page-shell projects-page">
       <PageTitle title={title} text="Выберите категорию и откройте страницу проекта с видео, кадрами и описанием." />
+      <ContactStrip
+        contacts={contacts}
+        title="У вас есть своя идея?"
+        text="Поможем сформулировать идею, собрать подходящую команду и довести проект до съемки."
+      />
       <div className="catalog-toolbar project-toolbar">
         <SegmentedFilter allLabel="ВСЕ" items={categories} selected={selectedCategory} onSelect={setSelectedCategory} />
         <span className="result-count">{isLoading ? "Загрузка" : `${projects.length} проектов`}</span>
@@ -380,7 +397,6 @@ function ProjectsPage({
       ) : (
         <EmptyState title="ПРОЕКТЫ" text="Попробуйте другую категорию или опубликуйте проекты в Wagtail." />
       )}
-      <ContactStrip contacts={contacts} />
     </main>
   );
 }
@@ -476,6 +492,11 @@ function RentPage({
   return (
     <main className="page-shell rent-page">
       <PageTitle title={title} text="Выберите раздел, подраздел или найдите позицию по названию." />
+      <ContactStrip
+        contacts={contacts}
+        title="Нужно собрать комплект?"
+        text="Напишите нам и мы поможем подобрать комплект оборудования или реквизита для вашего проекта"
+      />
       <div className="catalog-toolbar">
         <label className="search">
           <span>{searchLabel}</span>
@@ -495,7 +516,6 @@ function RentPage({
           <EmptyState title="ОБОРУДОВАНИЕ" text="Попробуйте другой раздел или поисковый запрос." />
         )}
       </div>
-      <ContactStrip contacts={contacts} />
     </main>
   );
 }
@@ -656,8 +676,8 @@ function Contacts({ contacts }: { contacts: ContactsPayload }) {
 function Footer({ contacts }: { contacts: ContactsPayload }) {
   return (
     <footer className="footer">
-      <Link className="footer-logo" to="/" aria-label="Luminary">
-        <img src={logoMain} alt="Luminary" />
+      <Link className="footer-logo" to="/" aria-label="lumEnary">
+        <img src={logoMain} alt="lumEnary" />
       </Link>
       <SocialLinks contacts={contacts} />
     </footer>
@@ -823,12 +843,12 @@ function ContactLine({ label, value, href }: { label: string; value: string; hre
   );
 }
 
-function ContactStrip({ contacts }: { contacts: ContactsPayload }) {
+function ContactStrip({ contacts, title, text }: { contacts: ContactsPayload; title: string; text: string }) {
   return (
     <section className="contact-strip">
-      <h2>Нужно собрать комплект?</h2>
-      <p>Напишите нам и мы поможем подобрать комплект оборудования или реквизита для вашего проекта</p>
-      <SocialLinks contacts={contacts} />
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <SocialLinks contacts={contacts} includePhone />
     </section>
   );
 }
@@ -842,8 +862,9 @@ function DetailContacts({ contacts }: { contacts: ContactsPayload }) {
   );
 }
 
-function SocialLinks({ contacts }: { contacts: ContactsPayload }) {
+function SocialLinks({ contacts, includePhone = false }: { contacts: ContactsPayload; includePhone?: boolean }) {
   const links = [
+    ...(includePhone ? [{ label: "Телефон", icon: phoneIcon, href: phoneHref(contacts) }] : []),
     { label: "Telegram", icon: tgIcon, href: telegramHref(contacts) },
     { label: "Youtube", icon: ytIcon, href: socialHref(contacts.youtube, "https://youtube.com/") },
     { label: "Instagram", icon: instIcon, href: socialHref(contacts.instagram, "https://instagram.com/") },
@@ -901,6 +922,10 @@ function ScrollToHash() {
   useEffect(() => {
     if (location.hash) {
       window.setTimeout(() => {
+        if (location.hash === "#top") {
+          window.scrollTo({ top: 0 });
+          return;
+        }
         document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
       }, 0);
       return;
@@ -1031,6 +1056,10 @@ function socialHref(value: string, base: string) {
   if (!value) return undefined;
   if (value.startsWith("http")) return value;
   return `${base}${value.replace("@", "")}`;
+}
+
+function multilineText(value: string) {
+  return value.replace(/\\n/g, "\n");
 }
 
 const fallbackServices = [
