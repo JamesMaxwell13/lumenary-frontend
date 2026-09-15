@@ -13,6 +13,7 @@ export type HomePayload = {
     text: string;
     tags: string;
     image: string | null;
+    video_preview: string | null;
     video_url: string;
   };
   navigation: {
@@ -53,6 +54,7 @@ export type Project = {
   slug: string;
   category: ProjectCategory;
   cover_image: string | null;
+  video_preview: string | null;
   video_url: string;
   short_caption: string;
   is_featured: boolean;

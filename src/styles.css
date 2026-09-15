@@ -231,14 +231,17 @@ main {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 0.82fr) minmax(400px, 1.22fr);
-  gap: clamp(28px, 5vw, 64px);
-  min-height: calc(100vh - 88px);
-  padding: 48px var(--page-x) 64px;
+  gap: clamp(30px, 5vw, 66px);
+  align-items: center;
+  min-height: calc(100svh - 88px);
+  padding: clamp(62px, 8vh, 86px) var(--page-x) clamp(32px, 5vh, 48px);
   border-bottom: 1px solid var(--line);
 }
 
 .hero-copy {
-  align-self: start;
+  display: grid;
+  gap: clamp(18px, 2.4vw, 28px);
+  align-self: center;
   max-width: 540px;
 }
 
@@ -274,14 +277,14 @@ p {
 }
 
 .hero-copy p {
-  margin-top: 26px;
+  margin-top: 0;
   max-width: 500px;
   color: var(--gray-200);
   font-size: clamp(15px, 1.25vw, 18px);
 }
 
 .tags {
-  margin-top: 22px;
+  margin-top: clamp(2px, 0.8vw, 10px);
   color: var(--gray-100);
   font-family: "DIN Pro", Arial, sans-serif;
   font-size: clamp(14px, 1.25vw, 17px);
@@ -295,8 +298,10 @@ p {
   position: relative;
   display: grid;
   place-items: center;
-  align-self: start;
-  min-height: 417px;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
   overflow: hidden;
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
@@ -433,6 +438,23 @@ p {
   gap: 14px;
 }
 
+.heading-link {
+  color: inherit;
+  transition: color 160ms ease;
+}
+
+.heading-link:hover,
+.heading-link:focus-visible {
+  color: var(--gray-200);
+  outline: none;
+}
+
+.section-more {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: clamp(28px, 4vw, 46px);
+}
+
 .service-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -541,7 +563,21 @@ p {
   font-weight: 500;
 }
 
-.media-surface,
+.media-surface {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)),
+    var(--gray-800);
+  background-position: center;
+  background-size: cover;
+}
+
 .photo-surface {
   position: relative;
   display: grid;
@@ -571,6 +607,11 @@ p {
 .media-surface.large,
 .photo-surface.large {
   min-height: min(64vh, 620px);
+}
+
+.media-surface.large {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
 }
 
 .rental-preview .category-pills {
@@ -900,46 +941,41 @@ p {
 .social-links {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 24px;
 }
 
 .social-links a {
   display: inline-grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  padding: 4px;
   color: var(--white);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 0;
   transition:
-    background 160ms ease,
-    border-color 160ms ease,
     transform 160ms ease;
 }
 
 .social-links img {
   display: block;
-  max-width: 22px;
-  max-height: 22px;
-  opacity: 0.72;
+  width: auto;
+  height: 24px;
+  opacity: 0.76;
   filter: grayscale(1);
   transition:
-    filter 160ms ease,
-    opacity 160ms ease;
+    opacity 160ms ease,
+    transform 160ms ease;
 }
 
 .social-links a:hover,
 .social-links a:focus-visible {
-  background: var(--white);
-  border-color: var(--white);
-  transform: translateY(-1px);
+  transform: scale(1.16);
   outline: none;
 }
 
 .social-links a:hover img,
 .social-links a:focus-visible img {
   opacity: 1;
-  filter: grayscale(1) brightness(0);
+  transform: scale(1.08);
 }
 
 @media (max-width: 1120px) {
@@ -948,10 +984,6 @@ p {
   .contacts,
   .detail-hero {
     grid-template-columns: 1fr;
-  }
-
-  .showreel {
-    min-height: 360px;
   }
 
   .project-grid,
@@ -966,6 +998,10 @@ p {
 
   .heading-tools {
     justify-items: start;
+  }
+
+  .section-more {
+    justify-content: flex-start;
   }
 
   .contact-strip {
@@ -1057,13 +1093,10 @@ p {
     padding-right: 18px;
   }
 
-  .showreel,
-  .media-surface,
   .photo-surface {
     min-height: 260px;
   }
 
-  .media-surface.large,
   .photo-surface.large {
     min-height: 360px;
   }

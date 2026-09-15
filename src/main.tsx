@@ -44,6 +44,7 @@ const fallbackHome: HomePayload = {
     text: "Снимаем рекламу, клипы, сериалы, документальные и художественные фильмы. Ведём полный цикл проектов, включающий подготовку, съемки и постпродакшн.",
     tags: "кино / клипы / реклама / промо / reels /\nсъёмка / аренда /постпродакшн",
     image: null,
+    video_preview: null,
     video_url: "",
   },
   navigation: {
@@ -244,6 +245,7 @@ function Header({ navItems, activeKey }: { navItems: NavigationItem[]; activeKey
 
 function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolean }) {
   const heroImage = mediaUrl(home.hero.image);
+  const heroPoster = mediaUrl(home.hero.video_preview) ?? heroImage;
   const videoUrl = mediaUrl(home.hero.video_url || null);
 
   return (
@@ -256,10 +258,10 @@ function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolean }) {
       <div
         className={videoUrl ? "showreel has-video" : "showreel is-empty"}
         aria-label="Showreel"
-        style={heroImage ? { backgroundImage: `url(${heroImage})` } : undefined}
+        style={heroPoster ? { backgroundImage: `url(${heroPoster})` } : undefined}
       >
         {videoUrl ? (
-          <VideoEmbed url={videoUrl} title="Luminary showreel" />
+          <VideoEmbed url={videoUrl} title="Luminary showreel" poster={heroPoster} />
         ) : (
           <>
             <span className="play" aria-hidden="true" />
@@ -317,7 +319,11 @@ function Projects({
   return (
     <section className="section projects" id="projects">
       <div className="section-heading compact">
-        <h2>{title}</h2>
+        <h2>
+          <Link className="heading-link" to="/projects">
+            {title}
+          </Link>
+        </h2>
         <div className="heading-tools">
           <SegmentedFilter
             allLabel="ВСЕ"
@@ -325,9 +331,6 @@ function Projects({
             selected={selectedCategory}
             onSelect={setSelectedCategory}
           />
-          <Link className="text-link" to="/projects">
-            Больше проектов
-          </Link>
         </div>
       </div>
       {projects.length ? (
@@ -335,6 +338,11 @@ function Projects({
       ) : (
         <EmptyState title="PROJECT NAME" text="Портфолио появится здесь после публикации проектов в Wagtail." />
       )}
+      <div className="section-more">
+        <Link className="text-link" to="/projects">
+          Больше проектов
+        </Link>
+      </div>
     </section>
   );
 }
@@ -382,7 +390,7 @@ function ProjectGrid({ projects }: { projects: Project[] }) {
     <div className="project-grid">
       {projects.map((project) => (
         <Link className="media-card" key={project.slug} to={`/projects/${project.slug}`}>
-          <VideoSurface image={project.cover_image} label={project.title} />
+          <VideoSurface image={project.video_preview || project.cover_image} label={project.title} />
           <div>
             <span>{project.category.title}</span>
             <h3>{project.title}</h3>
@@ -406,10 +414,11 @@ function RentalPreview({
   return (
     <section className="section rental-preview" id="rental">
       <div className="section-heading compact">
-        <h2>{title}</h2>
-        <Link className="text-link" to="/rent">
-          Больше позиций аренды
-        </Link>
+        <h2>
+          <Link className="heading-link" to="/rent">
+            {title}
+          </Link>
+        </h2>
       </div>
       <CategoryPills categories={categories} />
       {items.length ? (
@@ -417,6 +426,11 @@ function RentalPreview({
       ) : (
         <EmptyState title="ОБОРУДОВАНИЕ" text="Позиции аренды появятся здесь после публикации в Wagtail." />
       )}
+      <div className="section-more">
+        <Link className="text-link" to="/rent">
+          Больше позиций аренды
+        </Link>
+      </div>
     </section>
   );
 }
@@ -572,7 +586,7 @@ function ProjectDetailPage({ contacts }: { contacts: ContactsPayload }) {
       </Link>
       <div className="detail-hero project-detail">
         <VideoSurface
-          image={project.cover_image}
+          image={project.video_preview || project.cover_image}
           label={project.title}
           size="large"
           href={mediaUrl(project.video_url || null) ?? undefined}
@@ -936,7 +950,7 @@ function useActiveHomeSection() {
   return activeSection;
 }
 
-function VideoEmbed({ url, title }: { url: string; title: string }) {
+function VideoEmbed({ url, title, poster }: { url: string; title: string; poster?: string | null }) {
   const embedUrl = embedVideoUrl(url);
 
   if (embedUrl) {
@@ -951,7 +965,7 @@ function VideoEmbed({ url, title }: { url: string; title: string }) {
     );
   }
 
-  return <video src={url} controls playsInline preload="metadata" />;
+  return <video src={url} controls playsInline preload="metadata" poster={poster ?? undefined} />;
 }
 
 function embedVideoUrl(url: string) {
