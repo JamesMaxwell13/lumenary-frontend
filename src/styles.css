@@ -240,9 +240,10 @@ main {
 }
 
 .hero {
+  --hero-gap: clamp(30px, 5vw, 66px);
   display: grid;
   grid-template-columns: minmax(0, 0.82fr) minmax(400px, 1.22fr);
-  gap: clamp(30px, 5vw, 66px);
+  gap: var(--hero-gap);
   align-items: center;
   min-height: calc(100svh - var(--header-height));
   padding: clamp(62px, 8vh, 86px) var(--page-x) clamp(32px, 5vh, 48px);
@@ -257,6 +258,8 @@ main {
 
 .hero-copy {
   display: grid;
+  align-content: start;
+  height: calc((100vw - (var(--page-x) * 2) - var(--hero-gap)) * 1.22 / 2.04 * 9 / 16);
   gap: clamp(18px, 2.4vw, 28px);
   align-self: center;
   max-width: 540px;
@@ -1025,14 +1028,26 @@ p {
 }
 
 .footer {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, auto) minmax(120px, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   min-height: 88px;
   padding: 24px var(--page-x);
   background: var(--black);
   border-top: 1px solid var(--line);
+}
+
+.footer .social-links {
+  justify-content: flex-end;
+}
+
+.footer-legal {
+  justify-self: center;
+  color: var(--gray-300);
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .social-links {
@@ -1082,6 +1097,16 @@ p {
   .contacts,
   .detail-hero {
     grid-template-columns: 1fr;
+  }
+
+  .hero {
+    align-items: center;
+  }
+
+  .hero-copy {
+    align-content: start;
+    height: auto;
+    align-self: center;
   }
 
   .project-grid,
@@ -1243,7 +1268,7 @@ p {
 
   .footer {
     align-items: center;
-    flex-direction: row;
+    grid-template-columns: 1fr auto;
     gap: 16px;
   }
 
@@ -1251,7 +1276,15 @@ p {
     width: 118px;
   }
 
+  .footer-legal {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    font-size: 12px;
+  }
+
   .footer .social-links {
+    justify-content: flex-end;
     margin-left: auto;
     gap: 14px;
   }

@@ -73,15 +73,6 @@ const fallbackContacts: ContactsPayload = {
   telegram: "@Lumenary_By",
   instagram: "@Lumenary_By",
   youtube: "@Lumenary_By",
-  form: {
-    title: "СВЯЗАТЬСЯ С НАМИ",
-    fields: {
-      name: { label: "Имя", placeholder: "Как к вам обращаться?" },
-      phone: { label: "Телефон", placeholder: "+375-XX-XXXXXX" },
-      email: { label: "Email", placeholder: "email@mail.com" },
-      message: { label: "Сообщение", placeholder: "Ваш текст" },
-    },
-  },
 };
 
 function App() {
@@ -114,7 +105,7 @@ function App() {
         setApiWarning("");
       })
       .catch(() => {
-        setApiWarning("Backend не отвечает. Показываем базовую версию страницы.");
+        setApiWarning("УПС! Что-то пошло не так.. Мы скоро починим...");
       })
       .finally(() => setIsLoading(false));
   }, []);
@@ -348,7 +339,7 @@ function Projects({
       {projects.length ? (
         <ProjectGrid projects={projects.slice(0, PROJECT_PREVIEW_LIMIT)} />
       ) : (
-        <EmptyState title="PROJECT NAME" text="Портфолио появится здесь после публикации проектов в Wagtail." />
+        <EmptyState title="PROJECT NAME" text="Пока мы на съемках, портфолио скоро добавится..." />
       )}
       <div className="section-more">
         <Link className="text-link" to="/projects">
@@ -388,7 +379,7 @@ function ProjectsPage({
         <ContactStrip
           contacts={contacts}
           title="У вас есть своя идея?"
-          text="Поможем сформулировать идею, собрать подходящую команду и довести проект до съемки."
+          text="Проконсультируем и поможем воплотить вашу идею с гарантированным результатом."
           onClose={() => setIsContactStripVisible(false)}
         />
       ) : null}
@@ -399,7 +390,7 @@ function ProjectsPage({
       {projects.length ? (
         <ProjectGrid projects={projects} />
       ) : (
-        <EmptyState title="ПРОЕКТЫ" text="Попробуйте другую категорию или опубликуйте проекты в Wagtail." />
+        <EmptyState title="ПРОЕКТЫ" text="Пока мы на съемках, портфолио скоро добавится..." />
       )}
     </main>
   );
@@ -686,6 +677,11 @@ function Footer({ contacts }: { contacts: ContactsPayload }) {
       <Link className="footer-logo" to="/" aria-label="Lumenary">
         <img src={logoMain} alt="Lumenary" />
       </Link>
+      <p className="footer-legal">
+        © 2026 Lumenary
+        <br />
+        ООО "РэдКвин" УНП 193775701
+      </p>
       <SocialLinks contacts={contacts} />
     </footer>
   );

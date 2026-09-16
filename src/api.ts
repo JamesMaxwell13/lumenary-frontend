@@ -129,10 +129,6 @@ export type ContactsPayload = {
   telegram: string;
   instagram: string;
   youtube: string;
-  form: {
-    title: string;
-    fields: Record<"name" | "phone" | "email" | "message", { label: string; placeholder: string }>;
-  };
 };
 
 type Paginated<T> = {
