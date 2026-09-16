@@ -128,7 +128,7 @@ function App() {
 
   const navItems = useMemo<NavigationItem[]>(
     () => [
-      { key: "about", label: home.navigation.about, to: "/#top" },
+      { key: "about", label: home.navigation.about, to: "/#about" },
       { key: "services", label: home.navigation.services, to: "/#services" },
       { key: "projects", label: home.navigation.projects, to: "/projects" },
       { key: "rental", label: home.navigation.rental, to: "/rent" },
@@ -260,8 +260,8 @@ function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolean }) {
   const mobileTitle = multilineText(home.hero.title_mobile || home.hero.title);
 
   return (
-    <section className="hero" id="top">
-      <div className="hero-copy" id="about">
+    <section className="hero" id="about">
+      <div className="hero-copy">
         <h1 className="hero-title-desktop">{desktopTitle}</h1>
         <h1 className="hero-title-mobile">{mobileTitle}</h1>
         <p>{home.hero.text}</p>
@@ -371,6 +371,7 @@ function ProjectsPage({
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isContactStripVisible, setIsContactStripVisible] = useState(true);
 
   useEffect(() => {
     setIsLoading(true);
@@ -383,11 +384,14 @@ function ProjectsPage({
   return (
     <main className="page-shell projects-page">
       <PageTitle title={title} text="Выберите категорию и откройте страницу проекта с видео, кадрами и описанием." />
-      <ContactStrip
-        contacts={contacts}
-        title="У вас есть своя идея?"
-        text="Поможем сформулировать идею, собрать подходящую команду и довести проект до съемки."
-      />
+      {isContactStripVisible ? (
+        <ContactStrip
+          contacts={contacts}
+          title="У вас есть своя идея?"
+          text="Поможем сформулировать идею, собрать подходящую команду и довести проект до съемки."
+          onClose={() => setIsContactStripVisible(false)}
+        />
+      ) : null}
       <div className="catalog-toolbar project-toolbar">
         <SegmentedFilter allLabel="ВСЕ" items={categories} selected={selectedCategory} onSelect={setSelectedCategory} />
         <span className="result-count">{isLoading ? "Загрузка" : `${projects.length} проектов`}</span>
@@ -467,6 +471,7 @@ function RentPage({
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") ?? "");
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isContactStripVisible, setIsContactStripVisible] = useState(true);
 
   useEffect(() => {
     setSelectedCategory(searchParams.get("category") ?? "");
@@ -492,15 +497,17 @@ function RentPage({
   return (
     <main className="page-shell rent-page">
       <PageTitle title={title} text="Выберите раздел, подраздел или найдите позицию по названию." />
-      <ContactStrip
-        contacts={contacts}
-        title="Нужно собрать комплект?"
-        text="Напишите нам и мы поможем подобрать комплект оборудования или реквизита для вашего проекта"
-      />
+      {isContactStripVisible ? (
+        <ContactStrip
+          contacts={contacts}
+          title="Нужно собрать комплект?"
+          text="Напишите нам и мы поможем подобрать комплект оборудования или реквизита для вашего проекта"
+          onClose={() => setIsContactStripVisible(false)}
+        />
+      ) : null}
       <div className="catalog-toolbar">
         <label className="search">
-          <span>{searchLabel}</span>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="C-Stand, стойка, флаг" />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={searchLabel} />
         </label>
         <span className="result-count">{isLoading ? "Загрузка" : `${items.length} позиций`}</span>
       </div>
@@ -843,12 +850,28 @@ function ContactLine({ label, value, href }: { label: string; value: string; hre
   );
 }
 
-function ContactStrip({ contacts, title, text }: { contacts: ContactsPayload; title: string; text: string }) {
+function ContactStrip({
+  contacts,
+  title,
+  text,
+  onClose,
+}: {
+  contacts: ContactsPayload;
+  title: string;
+  text: string;
+  onClose?: () => void;
+}) {
   return (
     <section className="contact-strip">
       <h2>{title}</h2>
       <p>{text}</p>
       <SocialLinks contacts={contacts} includePhone />
+      {onClose ? (
+        <button className="contact-strip-close" type="button" aria-label="Закрыть блок" onClick={onClose}>
+          <span />
+          <span />
+        </button>
+      ) : null}
     </section>
   );
 }
@@ -864,10 +887,10 @@ function DetailContacts({ contacts }: { contacts: ContactsPayload }) {
 
 function SocialLinks({ contacts, includePhone = false }: { contacts: ContactsPayload; includePhone?: boolean }) {
   const links = [
-    ...(includePhone ? [{ label: "Телефон", icon: phoneIcon, href: phoneHref(contacts) }] : []),
     { label: "Telegram", icon: tgIcon, href: telegramHref(contacts) },
     { label: "Youtube", icon: ytIcon, href: socialHref(contacts.youtube, "https://youtube.com/") },
     { label: "Instagram", icon: instIcon, href: socialHref(contacts.instagram, "https://instagram.com/") },
+    ...(includePhone ? [{ label: "Телефон", icon: phoneIcon, href: phoneHref(contacts) }] : []),
   ].filter((item): item is { label: string; icon: string; href: string } => Boolean(item.href));
 
   return (
@@ -943,32 +966,51 @@ function useActiveHomeSection() {
   useEffect(() => {
     if (location.pathname !== "/") return;
 
+    let animationFrameId = 0;
+
     function updateActiveSection() {
-      const anchorLine = Math.min(window.innerHeight * 0.42, 260);
+      const header = document.querySelector<HTMLElement>(".site-header");
+      const headerOffset = header?.offsetHeight ?? 0;
+      const markerY = window.scrollY + headerOffset + Math.min(window.innerHeight * 0.28, 180);
+      const documentHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      const isAtPageBottom = window.scrollY + window.innerHeight >= documentHeight - 4;
       let nextSection: NavigationKey = "about";
 
       HOME_SECTION_KEYS.forEach((key) => {
         const element = document.getElementById(key);
         if (!element) return;
-        const rect = element.getBoundingClientRect();
-        if (rect.top <= anchorLine && rect.bottom >= anchorLine) {
-          nextSection = key;
-          return;
-        }
-        if (rect.top <= anchorLine) {
+        const sectionTop = element.getBoundingClientRect().top + window.scrollY;
+
+        if (sectionTop <= markerY) {
           nextSection = key;
         }
       });
 
-      setActiveSection(nextSection);
+      if (isAtPageBottom) {
+        nextSection = "contacts";
+      }
+
+      setActiveSection((currentSection) => (currentSection === nextSection ? currentSection : nextSection));
+
+      const nextHash = `#${nextSection}`;
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+      }
     }
 
-    updateActiveSection();
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
-    window.addEventListener("resize", updateActiveSection);
+    function scheduleActiveSectionUpdate() {
+      window.cancelAnimationFrame(animationFrameId);
+      animationFrameId = window.requestAnimationFrame(updateActiveSection);
+    }
+
+    scheduleActiveSectionUpdate();
+    window.setTimeout(scheduleActiveSectionUpdate, 0);
+    window.addEventListener("scroll", scheduleActiveSectionUpdate, { passive: true });
+    window.addEventListener("resize", scheduleActiveSectionUpdate);
     return () => {
-      window.removeEventListener("scroll", updateActiveSection);
-      window.removeEventListener("resize", updateActiveSection);
+      window.cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("scroll", scheduleActiveSectionUpdate);
+      window.removeEventListener("resize", scheduleActiveSectionUpdate);
     };
   }, [location.pathname]);
 
