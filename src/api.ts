@@ -1,11 +1,21 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
-const API_ORIGIN = new URL(API_BASE_URL).origin;
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/+$/, "");
+const API_ORIGIN = API_BASE_URL.startsWith("http") ? new URL(API_BASE_URL).origin : window.location.origin;
 
 export function mediaUrl(value: string | null) {
   if (!value) return null;
   if (value.startsWith("http")) return value;
+  if (value.startsWith("//")) return `${window.location.protocol}${value}`;
   return `${API_ORIGIN}${value}`;
 }
+
+export type VideoStatus = {
+  source: "none" | "file" | "external";
+  storage: string;
+  exists: boolean;
+  size: number | null;
+  upload_percent: number;
+  is_complete: boolean;
+};
 
 export type HomePayload = {
   hero: {
@@ -14,8 +24,8 @@ export type HomePayload = {
     text: string;
     tags: string;
     image: string | null;
-    video_preview: string | null;
     video_url: string;
+    video_status: VideoStatus;
   };
   navigation: {
     about: string;
@@ -31,10 +41,16 @@ export type HomePayload = {
   };
   projects: {
     title: string;
+    page_intro: string;
+    cta_title: string;
+    cta_text: string;
   };
   rental: {
     title: string;
     search_label: string;
+    page_intro: string;
+    cta_title: string;
+    cta_text: string;
   };
 };
 
@@ -55,8 +71,8 @@ export type Project = {
   slug: string;
   category: ProjectCategory;
   cover_image: string | null;
-  video_preview: string | null;
   video_url: string;
+  video_status: VideoStatus;
   short_caption: string;
   is_featured: boolean;
 };
@@ -123,12 +139,14 @@ export type RentalItemDetail = RentalItem & {
 
 export type ContactsPayload = {
   section_title: string;
+  section_intro: string;
   email: string;
   phone: string;
   address: string;
   telegram: string;
   instagram: string;
   youtube: string;
+  footer_legal_text: string;
 };
 
 type Paginated<T> = {
@@ -139,7 +157,7 @@ type Paginated<T> = {
 };
 
 async function request<T>(path: string, params?: Record<string, string>): Promise<T> {
-  const url = new URL(`${API_BASE_URL}${path}`);
+  const url = new URL(`${API_BASE_URL}${path}`, window.location.origin);
   Object.entries(params ?? {}).forEach(([key, value]) => {
     if (value) url.searchParams.set(key, value);
   });
@@ -181,8 +199,11 @@ export function getProjectCategories() {
   return request<ProjectCategory[]>("/projects/categories/");
 }
 
-export async function getProjects(category?: string) {
-  return requestAllPages<Project>("/projects/", category ? { category } : undefined);
+export async function getProjects(category?: string, featured = false) {
+  const params: Record<string, string> = {};
+  if (category) params.category = category;
+  if (featured) params.featured = "true";
+  return requestAllPages<Project>("/projects/", params);
 }
 
 export function getProject(slug: string) {
