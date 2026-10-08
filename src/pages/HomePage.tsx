@@ -58,7 +58,14 @@ export function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolea
         style={heroPoster ? { backgroundImage: `url(${heroPoster})` } : undefined}
       >
         {videoUrl && isVideoOpen ? (
-          <VideoEmbed url={videoUrl} title="Lumenary showreel" poster={heroPoster} autoPlay />
+          <VideoEmbed
+            url={videoUrl}
+            provider={home.hero.video_provider}
+            embedUrl={home.hero.video_embed_url}
+            title="Lumenary showreel"
+            poster={heroPoster}
+            autoPlay
+          />
         ) : videoUrl ? (
           <button
             className="showreel-play-button"

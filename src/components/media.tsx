@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { mediaUrl } from "../api";
+import type { VideoProvider } from "../api";
 import type { LightboxItem } from "../types";
 import { wrapIndex } from "../lib/utils";
 
@@ -137,7 +138,14 @@ export function Lightbox({
         ) : null}
         <div className="lightbox-media">
           {currentItem.type === "video" && currentSrc ? (
-            <VideoEmbed key={currentSrc} url={currentSrc} title={currentItem.label} poster={currentPoster} />
+            <VideoEmbed
+              key={currentSrc}
+              url={currentSrc}
+              provider={currentItem.videoProvider ?? "file"}
+              embedUrl={currentItem.embedUrl}
+              title={currentItem.label}
+              poster={currentPoster}
+            />
           ) : currentSrc ? (
             <img src={currentSrc} alt={currentItem.label} />
           ) : (
@@ -155,18 +163,20 @@ export function Lightbox({
 
 export function VideoEmbed({
   url,
+  provider,
+  embedUrl,
   title,
   poster,
   autoPlay = false,
 }: {
   url: string;
+  provider: VideoProvider;
+  embedUrl?: string | null;
   title: string;
   poster?: string | null;
   autoPlay?: boolean;
 }) {
-  const embedUrl = embedVideoUrl(url);
-
-  if (embedUrl) {
+  if ((provider === "youtube" || provider === "vimeo") && embedUrl) {
     return (
       <iframe
         src={autoPlay ? addAutoplayParam(embedUrl) : embedUrl}
@@ -174,6 +184,7 @@ export function VideoEmbed({
         allow="autoplay; fullscreen; picture-in-picture"
         allowFullScreen
         loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
       />
     );
   }
@@ -185,33 +196,4 @@ function addAutoplayParam(url: string) {
   const parsedUrl = new URL(url);
   parsedUrl.searchParams.set("autoplay", "1");
   return parsedUrl.toString();
-}
-
-function embedVideoUrl(url: string) {
-  try {
-    const parsedUrl = new URL(url);
-    const host = parsedUrl.hostname.replace(/^www\./, "");
-
-    if (host === "youtu.be") {
-      return `https://www.youtube.com/embed/${parsedUrl.pathname.replace("/", "")}`;
-    }
-
-    if (host.endsWith("youtube.com")) {
-      const watchId = parsedUrl.searchParams.get("v");
-      if (watchId) return `https://www.youtube.com/embed/${watchId}`;
-      const pathParts = parsedUrl.pathname.split("/").filter(Boolean);
-      if (["embed", "shorts"].includes(pathParts[0]) && pathParts[1]) {
-        return `https://www.youtube.com/embed/${pathParts[1]}`;
-      }
-    }
-
-    if (host.endsWith("vimeo.com")) {
-      const videoId = parsedUrl.pathname.split("/").filter(Boolean).pop();
-      if (videoId) return `https://player.vimeo.com/video/${videoId}`;
-    }
-  } catch {
-    return "";
-  }
-
-  return "";
 }

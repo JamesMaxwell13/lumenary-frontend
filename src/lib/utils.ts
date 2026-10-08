@@ -22,6 +22,8 @@ export function projectMediaItems(project: ProjectDetail): LightboxItem[] {
           type: "video",
           src: videoUrl,
           poster: project.cover_image,
+          videoProvider: project.video_provider,
+          embedUrl: project.video_embed_url,
           label: project.title,
         }
       : {

@@ -17,6 +17,8 @@ export type VideoStatus = {
   is_complete: boolean;
 };
 
+export type VideoProvider = "none" | "file" | "direct_mp4" | "youtube" | "vimeo";
+
 export type HomePayload = {
   hero: {
     title: string;
@@ -25,6 +27,8 @@ export type HomePayload = {
     tags: string;
     image: string | null;
     video_url: string;
+    video_provider: VideoProvider;
+    video_embed_url: string | null;
     video_status: VideoStatus;
   };
   navigation: {
@@ -72,6 +76,8 @@ export type Project = {
   category: ProjectCategory;
   cover_image: string | null;
   video_url: string;
+  video_provider: VideoProvider;
+  video_embed_url: string | null;
   video_status: VideoStatus;
   short_caption: string;
   is_featured: boolean;
