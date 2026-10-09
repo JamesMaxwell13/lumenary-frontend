@@ -344,19 +344,19 @@ p {
   }
 
   .hero-copy h1 {
-    font-size: max(58px, 6.1cqw);
-    line-height: 0.92;
+    font-size: max(54px, 5.6cqw);
+    line-height: 0.98;
   }
 
   .hero-copy p {
     max-width: 100%;
-    font-size: max(18px, 1.45cqw);
+    font-size: max(17px, 1.32cqw);
     line-height: 1.35;
   }
 
   .hero-copy .tags {
     margin-top: 0;
-    font-size: max(16px, 1.15cqw);
+    font-size: max(15px, 1.05cqw);
     line-height: 1.25;
   }
 }
