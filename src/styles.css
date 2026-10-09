@@ -336,10 +336,11 @@ p {
   }
 
   .hero-copy {
-    grid-template-rows: auto 1fr auto;
-    align-content: stretch;
+    grid-template-rows: repeat(3, auto);
+    align-content: center;
     width: 100%;
     max-width: none;
+    gap: max(22px, 1.6cqw);
   }
 
   .hero-copy h1 {
@@ -348,14 +349,12 @@ p {
   }
 
   .hero-copy p {
-    align-self: center;
     max-width: 100%;
     font-size: max(18px, 1.45cqw);
     line-height: 1.35;
   }
 
   .hero-copy .tags {
-    align-self: end;
     margin-top: 0;
     font-size: max(16px, 1.15cqw);
     line-height: 1.25;
