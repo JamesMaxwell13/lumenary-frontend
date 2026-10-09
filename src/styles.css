@@ -330,6 +330,38 @@ p {
   white-space: pre-line;
 }
 
+@media (min-width: 1121px) {
+  .hero {
+    container-type: inline-size;
+  }
+
+  .hero-copy {
+    grid-template-rows: auto 1fr auto;
+    align-content: stretch;
+    width: 100%;
+    max-width: none;
+  }
+
+  .hero-copy h1 {
+    font-size: max(58px, 6.1cqw);
+    line-height: 0.92;
+  }
+
+  .hero-copy p {
+    align-self: center;
+    max-width: 100%;
+    font-size: max(18px, 1.45cqw);
+    line-height: 1.35;
+  }
+
+  .hero-copy .tags {
+    align-self: end;
+    margin-top: 0;
+    font-size: max(16px, 1.15cqw);
+    line-height: 1.25;
+  }
+}
+
 .showreel {
   position: relative;
   display: grid;
