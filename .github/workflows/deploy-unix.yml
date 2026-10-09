@@ -13,9 +13,29 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Validate deployment configuration
+        shell: bash
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          UNIX_SSH_HOST: ${{ secrets.UNIX_SSH_HOST }}
+          UNIX_SSH_USER: ${{ secrets.UNIX_SSH_USER }}
+          UNIX_SSH_KEY: ${{ secrets.UNIX_SSH_KEY }}
+          UNIX_DOCUMENT_ROOT: ${{ secrets.UNIX_DOCUMENT_ROOT }}
+        run: |
+          missing=()
+          for name in VITE_API_BASE_URL UNIX_SSH_HOST UNIX_SSH_USER UNIX_SSH_KEY UNIX_DOCUMENT_ROOT; do
+            if [[ -z "${!name}" ]]; then
+              missing+=("$name")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            printf '::error::Missing production environment secrets: %s\n' "$(IFS=', '; echo "${missing[*]}")"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -26,9 +46,14 @@ jobs:
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
       - name: Upload static site
         shell: bash
+        env:
+          UNIX_SSH_HOST: ${{ secrets.UNIX_SSH_HOST }}
+          UNIX_SSH_USER: ${{ secrets.UNIX_SSH_USER }}
+          UNIX_SSH_KEY: ${{ secrets.UNIX_SSH_KEY }}
+          UNIX_DOCUMENT_ROOT: ${{ secrets.UNIX_DOCUMENT_ROOT }}
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.UNIX_SSH_KEY }}" > ~/.ssh/id_ed25519
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$UNIX_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.UNIX_SSH_HOST }}" >> ~/.ssh/known_hosts
-          scp -r dist/. "${{ secrets.UNIX_SSH_USER }}@${{ secrets.UNIX_SSH_HOST }}:${{ secrets.UNIX_DOCUMENT_ROOT }}/"
+          ssh-keyscan -H "$UNIX_SSH_HOST" >> ~/.ssh/known_hosts
+          scp -r dist/. "$UNIX_SSH_USER@$UNIX_SSH_HOST:$UNIX_DOCUMENT_ROOT/"

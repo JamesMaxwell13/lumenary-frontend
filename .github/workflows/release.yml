@@ -18,11 +18,11 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
-  build-and-deploy:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -30,13 +30,13 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
-      - uses: actions/upload-artifact@v4
+          VITE_API_BASE_URL: /api/v1
+      - uses: actions/upload-artifact@v7
         with:
           name: lumenary-frontend-dist
           path: dist
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -46,35 +46,13 @@ jobs:
         run: |
           REPO="$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
           echo "name=${{ env.REGISTRY }}/${REPO}" >> "$GITHUB_OUTPUT"
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile
           push: true
           build-args: |
-            VITE_API_BASE_URL=${{ secrets.VITE_API_BASE_URL }}
+            VITE_API_BASE_URL=/api/v1
           tags: |
             ${{ steps.image.outputs.name }}:${{ github.sha }}
             ${{ steps.image.outputs.name }}:main
-      - name: Deploy frontend service
-        shell: bash
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
-          ssh "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" 'bash -s' <<'REMOTE'
-          set -euo pipefail
-          cd "${{ secrets.VPS_APP_DIR }}"
-          touch .env
-          if grep -q '^FRONTEND_IMAGE=' .env; then
-            sed -i 's|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=${{ steps.image.outputs.name }}:main|' .env
-          else
-            printf '\nFRONTEND_IMAGE=%s\n' '${{ steps.image.outputs.name }}:main' >> .env
-          fi
-          echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u "${{ secrets.GHCR_USERNAME }}" --password-stdin
-          docker compose -f docker-compose.prod.yml pull frontend
-          docker compose -f docker-compose.prod.yml up -d frontend caddy
-          curl --fail --retry 10 --retry-delay 3 "https://${{ secrets.APP_DOMAIN }}/healthz"
-          docker image prune -f
-          REMOTE
