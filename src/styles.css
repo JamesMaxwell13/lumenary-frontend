@@ -253,7 +253,7 @@ main {
 .hero {
   --hero-gap: clamp(30px, 5vw, 66px);
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(400px, 1.22fr);
+  grid-template-columns: minmax(0, 0.94fr) minmax(400px, 1.1fr);
   gap: var(--hero-gap);
   align-content: center;
   align-items: stretch;
@@ -345,7 +345,7 @@ p {
 
   .hero-copy h1 {
     font-size: max(54px, 5.6cqw);
-    line-height: 0.98;
+    line-height: 1.04;
   }
 
   .hero-copy p {
