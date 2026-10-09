@@ -255,7 +255,8 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 0.82fr) minmax(400px, 1.22fr);
   gap: var(--hero-gap);
-  align-items: center;
+  align-content: center;
+  align-items: stretch;
   min-height: calc(100svh - var(--header-height));
   padding: clamp(62px, 8vh, 86px) var(--page-x) clamp(32px, 5vh, 48px);
   border-bottom: 1px solid var(--line);
@@ -270,9 +271,9 @@ main {
 .hero-copy {
   display: grid;
   align-content: start;
-  height: calc((100vw - (var(--page-x) * 2) - var(--hero-gap)) * 1.22 / 2.04 * 9 / 16);
+  height: auto;
   gap: clamp(18px, 2.4vw, 28px);
-  align-self: center;
+  align-self: stretch;
   max-width: 540px;
 }
 
@@ -333,7 +334,7 @@ p {
   position: relative;
   display: grid;
   place-items: center;
-  align-self: center;
+  align-self: stretch;
   width: 100%;
   aspect-ratio: 16 / 9;
   min-height: 0;
