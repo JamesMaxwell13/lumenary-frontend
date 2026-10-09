@@ -14,7 +14,12 @@ RUN npm run build
 
 FROM nginx:1.27-alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/frontend/dist /usr/share/nginx/html
+ENV NGINX_ENVSUBST_FILTER="^(SITE_HOST|AWS_STORAGE_BUCKET_NAME)$"
 
-EXPOSE 80
+COPY nginx/http.conf.template /etc/nginx/source-templates/http.conf.template
+COPY nginx/https.conf.template /etc/nginx/source-templates/https.conf.template
+COPY nginx/15-select-config.sh /docker-entrypoint.d/15-select-config.sh
+COPY --from=build /app/frontend/dist /usr/share/nginx/html
+RUN chmod +x /docker-entrypoint.d/15-select-config.sh
+
+EXPOSE 80 443

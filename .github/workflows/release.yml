@@ -11,7 +11,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: frontend-production
+  group: frontend-release
   cancel-in-progress: false
 
 env:
