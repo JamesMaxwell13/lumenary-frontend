@@ -28,8 +28,8 @@ server {
 
     location /media/ {
         rewrite ^/media/(.*)$ /${AWS_STORAGE_BUCKET_NAME}/$1 break;
-        proxy_pass http://minio:9000;
-        proxy_set_header Host minio:9000;
+        proxy_pass http://rustfs:9000;
+        proxy_set_header Host rustfs:9000;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_buffering off;
     }

@@ -41,7 +41,7 @@ docker build -t lumenary-frontend:test .
 
 - раздаёт React и SPA routes;
 - проксирует API, Wagtail, static и documents в backend;
-- проксирует `/media` в MinIO;
+- проксирует `/media` в RustFS;
 - принимает загрузки до 5 GB;
 - обслуживает `/healthz`;
 - выбирает HTTP или HTTPS конфигурацию по `ENABLE_HTTPS`.
