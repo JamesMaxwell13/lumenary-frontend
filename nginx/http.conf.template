@@ -26,6 +26,16 @@ server {
         proxy_request_buffering off;
     }
 
+    location ^~ /${AWS_STORAGE_BUCKET_NAME}/ {
+        proxy_pass http://rustfs:9000;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
     location /media/ {
         rewrite ^/media/(.*)$ /${AWS_STORAGE_BUCKET_NAME}/$1 break;
         proxy_pass http://rustfs:9000;
