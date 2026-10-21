@@ -15,11 +15,24 @@ export function RentalDetailPage({ contacts }: { contacts: ContactsPayload }) {
 
   useEffect(() => {
     if (!slug) return;
+    const controller = new AbortController();
+    let isCurrent = true;
     setIsLoading(true);
-    getRentalItem(slug)
-      .then(setItem)
-      .catch(() => setItem(null))
-      .finally(() => setIsLoading(false));
+    getRentalItem(slug, controller.signal)
+      .then((result) => {
+        if (isCurrent) setItem(result);
+      })
+      .catch(() => {
+        if (isCurrent) setItem(null);
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoading(false);
+      });
+
+    return () => {
+      isCurrent = false;
+      controller.abort();
+    };
   }, [slug]);
 
   if (isLoading) return <LoadingPage title="Загрузка позиции" />;

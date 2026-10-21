@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mediaUrl } from "../api";
 import type { VideoProvider } from "../api";
 import type { LightboxItem } from "../types";
@@ -79,6 +79,8 @@ export function Lightbox({
   onClose: () => void;
 }) {
   const [currentIndex, setCurrentIndex] = useState(activeIndex ?? 0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const isOpen = activeIndex !== null && items.length > 0;
 
   useEffect(() => {
@@ -87,11 +89,40 @@ export function Lightbox({
 
   useEffect(() => {
     if (!isOpen) return;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
 
     function handleKeyDown(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowLeft") setCurrentIndex((index) => wrapIndex(index - 1, items.length));
-      if (event.key === "ArrowRight") setCurrentIndex((index) => wrapIndex(index + 1, items.length));
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setCurrentIndex((index) => wrapIndex(index - 1, items.length));
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setCurrentIndex((index) => wrapIndex(index + 1, items.length));
+      } else if (event.key === "Tab") {
+        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, video[controls], [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusable?.length) {
+          event.preventDefault();
+          dialogRef.current?.focus();
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const focusIsOutside = !dialogRef.current?.contains(document.activeElement);
+        if (event.shiftKey && (document.activeElement === first || focusIsOutside)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || focusIsOutside)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     }
 
     document.body.classList.add("has-lightbox");
@@ -99,6 +130,7 @@ export function Lightbox({
     return () => {
       document.body.classList.remove("has-lightbox");
       window.removeEventListener("keydown", handleKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
     };
   }, [isOpen, items.length, onClose]);
 
@@ -109,10 +141,10 @@ export function Lightbox({
   const currentPoster = currentItem.poster ? mediaUrl(currentItem.poster) : null;
 
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={currentItem.label}>
-      <button className="lightbox-backdrop" type="button" aria-label="Закрыть просмотр" onClick={onClose} />
+    <div className="lightbox" ref={dialogRef} role="dialog" aria-modal="true" aria-label={currentItem.label} tabIndex={-1}>
+      <button className="lightbox-backdrop" type="button" tabIndex={-1} aria-label="Закрыть просмотр" onClick={onClose} />
       <div className="lightbox-panel">
-        <button className="lightbox-close" type="button" aria-label="Закрыть просмотр" onClick={onClose}>
+        <button className="lightbox-close" ref={closeButtonRef} type="button" aria-label="Закрыть просмотр" onClick={onClose}>
           <span />
           <span />
         </button>

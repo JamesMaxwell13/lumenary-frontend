@@ -122,9 +122,19 @@ export function Projects({
   }, [initialProjects]);
 
   useEffect(() => {
-    getProjects(selectedCategory, true)
-      .then(setProjects)
+    const controller = new AbortController();
+    let isCurrent = true;
+
+    getProjects(selectedCategory, true, controller.signal)
+      .then((results) => {
+        if (isCurrent) setProjects(results);
+      })
       .catch(() => undefined);
+
+    return () => {
+      isCurrent = false;
+      controller.abort();
+    };
   }, [selectedCategory]);
 
   return (
@@ -147,7 +157,7 @@ export function Projects({
       {projects.length ? (
         <ProjectGrid projects={projects.slice(0, PROJECT_PREVIEW_LIMIT)} />
       ) : (
-        <EmptyState title="PROJECT NAME" text="Пока мы на съемках, портфолио скоро добавится..." />
+        <EmptyState title="ПРОЕКТЫ" text="Пока мы на съемках, портфолио скоро добавится..." />
       )}
       <div className="section-more">
         <Link className="text-link" to="/projects">

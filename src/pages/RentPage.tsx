@@ -32,14 +32,26 @@ export function RentPage({
 
   useEffect(() => {
     setIsLoading(true);
+    const controller = new AbortController();
+    let isCurrent = true;
     const timeoutId = window.setTimeout(() => {
-      getRentalItems({ category: selectedCategory, search })
-        .then(setItems)
-        .catch(() => setItems([]))
-        .finally(() => setIsLoading(false));
+      getRentalItems({ category: selectedCategory, search }, controller.signal)
+        .then((results) => {
+          if (isCurrent) setItems(results);
+        })
+        .catch(() => {
+          if (isCurrent) setItems([]);
+        })
+        .finally(() => {
+          if (isCurrent) setIsLoading(false);
+        });
     }, 180);
 
-    return () => window.clearTimeout(timeoutId);
+    return () => {
+      isCurrent = false;
+      controller.abort();
+      window.clearTimeout(timeoutId);
+    };
   }, [selectedCategory, search]);
 
   return (

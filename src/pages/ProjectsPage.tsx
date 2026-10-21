@@ -21,16 +21,31 @@ export function ProjectsPage({
   const [isContactStripVisible, setIsContactStripVisible] = useState(true);
 
   useEffect(() => {
-    if (!selectedCategory) setProjects(initialProjects);
-  }, [initialProjects, selectedCategory]);
+    if (!selectedCategory) {
+      setProjects(initialProjects);
+      setIsLoading(false);
+      return;
+    }
 
-  useEffect(() => {
+    const controller = new AbortController();
+    let isCurrent = true;
     setIsLoading(true);
-    getProjects(selectedCategory)
-      .then(setProjects)
-      .catch(() => setProjects([]))
-      .finally(() => setIsLoading(false));
-  }, [selectedCategory]);
+    getProjects(selectedCategory, false, controller.signal)
+      .then((results) => {
+        if (isCurrent) setProjects(results);
+      })
+      .catch(() => {
+        if (isCurrent) setProjects([]);
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoading(false);
+      });
+
+    return () => {
+      isCurrent = false;
+      controller.abort();
+    };
+  }, [initialProjects, selectedCategory]);
 
   return (
     <main className="page-shell projects-page">

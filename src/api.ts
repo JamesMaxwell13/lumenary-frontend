@@ -162,30 +162,30 @@ type Paginated<T> = {
   results: T[];
 };
 
-async function request<T>(path: string, params?: Record<string, string>): Promise<T> {
+async function request<T>(path: string, params?: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const url = new URL(`${API_BASE_URL}${path}`, window.location.origin);
   Object.entries(params ?? {}).forEach(([key, value]) => {
     if (value) url.searchParams.set(key, value);
   });
 
-  return requestUrl<T>(url.toString());
+  return requestUrl<T>(url.toString(), signal);
 }
 
-async function requestUrl<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+async function requestUrl<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new Error(`API ${response.status}: ${new URL(url).pathname}`);
   }
   return response.json() as Promise<T>;
 }
 
-async function requestAllPages<T>(path: string, params?: Record<string, string>) {
-  const firstPage = await request<Paginated<T>>(path, params);
+async function requestAllPages<T>(path: string, params?: Record<string, string>, signal?: AbortSignal) {
+  const firstPage = await request<Paginated<T>>(path, params, signal);
   const results = [...firstPage.results];
   let next = firstPage.next;
 
   while (next) {
-    const page = await requestUrl<Paginated<T>>(next);
+    const page = await requestUrl<Paginated<T>>(next, signal);
     results.push(...page.results);
     next = page.next;
   }
@@ -205,25 +205,25 @@ export function getProjectCategories() {
   return request<ProjectCategory[]>("/projects/categories/");
 }
 
-export async function getProjects(category?: string, featured = false) {
+export async function getProjects(category?: string, featured = false, signal?: AbortSignal) {
   const params: Record<string, string> = {};
   if (category) params.category = category;
   if (featured) params.featured = "true";
-  return requestAllPages<Project>("/projects/", params);
+  return requestAllPages<Project>("/projects/", params, signal);
 }
 
-export function getProject(slug: string) {
-  return request<ProjectDetail>(`/projects/${slug}/`);
+export function getProject(slug: string, signal?: AbortSignal) {
+  return request<ProjectDetail>(`/projects/${slug}/`, undefined, signal);
 }
 
 export function getRentalCategories() {
   return request<RentalCategory[]>("/rental/categories/");
 }
 
-export async function getRentalItems(params?: { category?: string; search?: string }) {
-  return requestAllPages<RentalItem>("/rental/items/", params);
+export async function getRentalItems(params?: { category?: string; search?: string }, signal?: AbortSignal) {
+  return requestAllPages<RentalItem>("/rental/items/", params, signal);
 }
 
-export function getRentalItem(slug: string) {
-  return request<RentalItemDetail>(`/rental/items/${slug}/`);
+export function getRentalItem(slug: string, signal?: AbortSignal) {
+  return request<RentalItemDetail>(`/rental/items/${slug}/`, undefined, signal);
 }

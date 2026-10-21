@@ -14,11 +14,24 @@ export function ProjectDetailPage({ contacts }: { contacts: ContactsPayload }) {
 
   useEffect(() => {
     if (!slug) return;
+    const controller = new AbortController();
+    let isCurrent = true;
     setIsLoading(true);
-    getProject(slug)
-      .then(setProject)
-      .catch(() => setProject(null))
-      .finally(() => setIsLoading(false));
+    getProject(slug, controller.signal)
+      .then((result) => {
+        if (isCurrent) setProject(result);
+      })
+      .catch(() => {
+        if (isCurrent) setProject(null);
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoading(false);
+      });
+
+    return () => {
+      isCurrent = false;
+      controller.abort();
+    };
   }, [slug]);
 
   if (isLoading) return <LoadingPage title="Загрузка проекта" />;
