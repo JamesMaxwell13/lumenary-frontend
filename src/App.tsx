@@ -121,8 +121,8 @@ export default function App() {
             />)
           }
         />
-        <Route path="/rent/:slug" element={pageContent(() => <RentalDetailPage contacts={contacts!} />)} />
-        <Route path="/projects/:slug" element={pageContent(() => <ProjectDetailPage contacts={contacts!} />)} />
+        <Route path="/rent/:slug" element={pageContent(() => <RentalDetailPage />)} />
+        <Route path="/projects/:slug" element={pageContent(() => <ProjectDetailPage />)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {contacts ? <Footer contacts={contacts} /> : null}

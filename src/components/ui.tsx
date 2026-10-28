@@ -82,15 +82,6 @@ export function ContactStrip({
   );
 }
 
-export function DetailContacts({ contacts }: { contacts: ContactsPayload }) {
-  return (
-    <div className="detail-socials">
-      <span>Связаться</span>
-      <SocialLinks contacts={contacts} />
-    </div>
-  );
-}
-
 export function SocialLinks({ contacts, includePhone = false }: { contacts: ContactsPayload; includePhone?: boolean }) {
   const links = [
     { label: "Telegram", icon: tgIcon, href: telegramHref(contacts) },

@@ -85,11 +85,13 @@ export type Project = {
 
 export type GalleryImage = {
   image: string | null;
+  thumbnail?: string | null;
   caption: string;
   sort_order: number;
 };
 
 export type ProjectDetail = Project & {
+  cover_image_original: string | null;
   description: string;
   client: string;
   production_year: number | null;
@@ -135,6 +137,7 @@ export type RentalAttributeValue = {
 };
 
 export type RentalItemDetail = RentalItem & {
+  main_image_original: string | null;
   description: string;
   detail_description: string;
   seo_title: string;

@@ -4,7 +4,7 @@ import type { LightboxItem } from "../types";
 export function rentalPhotos(item: RentalItemDetail): GalleryImage[] {
   const photos: GalleryImage[] = [];
   if (item.main_image) {
-    photos.push({ image: item.main_image, caption: item.title, sort_order: -1 });
+    photos.push({ image: item.main_image_original ?? item.main_image, thumbnail: item.main_image, caption: item.title, sort_order: -1 });
   }
   item.gallery.forEach((photo) => {
     if (photo.image && !photos.some((existing) => existing.image === photo.image)) {
@@ -28,7 +28,7 @@ export function projectMediaItems(project: ProjectDetail): LightboxItem[] {
         }
       : {
           type: "image",
-          src: project.cover_image,
+          src: project.cover_image_original ?? project.cover_image,
           label: project.title,
         },
   ];

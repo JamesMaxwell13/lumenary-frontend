@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import type { ContactsPayload, ProjectDetail } from "../api";
+import type { ProjectDetail } from "../api";
 import { getProject } from "../api";
-import { DetailContacts, LoadingPage, NotFound } from "../components/ui";
+import { LoadingPage, NotFound } from "../components/ui";
 import { Lightbox, PhotoSurface, VideoSurface } from "../components/media";
 import { projectMediaItems } from "../lib/utils";
 
-export function ProjectDetailPage({ contacts }: { contacts: ContactsPayload }) {
+export function ProjectDetailPage() {
   const { slug } = useParams();
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -76,14 +76,13 @@ export function ProjectDetailPage({ contacts }: { contacts: ContactsPayload }) {
               </div>
             ) : null}
           </dl>
-          <DetailContacts contacts={contacts} />
         </div>
       </div>
       {project.gallery.length ? (
         <section className="detail-gallery">
           {project.gallery.map((photo, index) => (
             <PhotoSurface
-              image={photo.image}
+              image={photo.thumbnail ?? photo.image}
               label={photo.caption || project.title}
               key={`${photo.image}-${photo.sort_order}`}
               onClick={() => setActiveMediaIndex(index + 1)}
