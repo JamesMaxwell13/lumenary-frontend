@@ -50,7 +50,7 @@ export function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolea
         <h1 className="hero-title-desktop">{desktopTitle}</h1>
         <h1 className="hero-title-mobile">{mobileTitle}</h1>
         <p>{home.hero.text}</p>
-        <div className="tags">{multilineText(home.hero.tags)}</div>
+        <div className="tags tags-desktop">{multilineText(home.hero.tags)}</div>
       </div>
       <div
         className={videoUrl ? `showreel has-video${isVideoOpen ? " is-playing" : ""}` : "showreel is-empty"}
@@ -82,6 +82,7 @@ export function Hero({ home, isLoading }: { home: HomePayload; isLoading: boolea
           </>
         )}
       </div>
+      <div className="tags tags-mobile">{multilineText(home.hero.tags)}</div>
     </section>
   );
 }

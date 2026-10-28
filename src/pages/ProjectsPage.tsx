@@ -9,15 +9,17 @@ export function ProjectsPage({
   categories,
   initialProjects,
   contacts,
+  initialLoadComplete = false,
 }: {
   copy: HomePayload["projects"];
   categories: ProjectCategory[];
   initialProjects: Project[];
   contacts: ContactsPayload;
+  initialLoadComplete?: boolean;
 }) {
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialLoadComplete);
   const [isContactStripVisible, setIsContactStripVisible] = useState(true);
 
   useEffect(() => {

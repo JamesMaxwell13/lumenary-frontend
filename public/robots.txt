@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /django-admin/
+Disallow: /api/
 
 Sitemap: https://lumenary.by/sitemap.xml

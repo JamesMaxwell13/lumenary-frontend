@@ -48,6 +48,7 @@
   --black: #050505;
   --line: rgba(255, 255, 255, 0.18);
   --header-height: 88px;
+  --body-text-size: 17px;
 }
 
 * {
@@ -297,6 +298,10 @@ h1 {
   display: none;
 }
 
+.tags-mobile {
+  display: none;
+}
+
 h2 {
   font-size: clamp(27px, 3.45vw, 48px);
 }
@@ -308,7 +313,7 @@ h3 {
 p {
   margin: 0;
   color: var(--gray-400);
-  font-size: 16px;
+  font-size: var(--body-text-size);
   line-height: 1.42;
 }
 
@@ -316,7 +321,7 @@ p {
   margin-top: 0;
   max-width: 500px;
   color: var(--gray-200);
-  font-size: clamp(15px, 1.25vw, 18px);
+  font-size: var(--body-text-size);
 }
 
 .tags {
@@ -325,7 +330,7 @@ p {
   font-family: "DIN Pro", Arial, sans-serif;
   font-size: clamp(14px, 1.25vw, 17px);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.48;
   text-transform: uppercase;
   white-space: pre-line;
 }
@@ -345,19 +350,18 @@ p {
 
   .hero-copy h1 {
     font-size: max(54px, 5.6cqw);
-    line-height: 1.04;
+    line-height: 1.1;
   }
 
   .hero-copy p {
     max-width: 100%;
-    font-size: max(17px, 1.32cqw);
     line-height: 1.35;
   }
 
   .hero-copy .tags {
     margin-top: 0;
     font-size: max(15px, 1.05cqw);
-    line-height: 1.25;
+    line-height: 1.48;
   }
 }
 
@@ -690,7 +694,6 @@ p {
 
 .rental-card p {
   color: var(--gray-200);
-  font-size: 15px;
   line-height: 1.35;
 }
 
@@ -1004,7 +1007,6 @@ p {
 
 .contact-strip p {
   color: var(--gray-200);
-  font-size: 15px;
   line-height: 1.28;
 }
 
@@ -1100,6 +1102,105 @@ p {
   align-items: start;
 }
 
+.project-detail {
+  grid-template-rows: auto 1fr;
+  row-gap: 20px;
+}
+
+.project-heading {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  padding: 0;
+}
+
+.project-heading::after {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: 18px;
+  background: rgba(255, 255, 255, 0.38);
+  content: "";
+}
+
+.project-heading > span {
+  display: block;
+  margin: 0 0 3px;
+  padding-left: 0.5ch;
+  color: var(--gray-400);
+  font-family: "DIN Pro", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.rental-detail .detail-copy > span {
+  padding-left: 0.5ch;
+  text-align: left;
+}
+
+.project-heading h1 {
+  font-size: clamp(31px, 3.9vw, 56px);
+  overflow-wrap: anywhere;
+}
+
+.project-main-media {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.project-body {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.project-detail.is-expanded .project-main-media {
+  grid-row: 1;
+}
+
+.project-detail.is-expanded .project-body {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.project-description {
+  color: var(--gray-200);
+  font-size: var(--body-text-size);
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+}
+
+.project-description p,
+.meta-list p {
+  color: inherit;
+  margin: 0 0 .65em;
+}
+
+.project-description p {
+  white-space: pre-line;
+}
+
+.project-description p:last-child,
+.meta-list p:last-child {
+  margin-bottom: 0;
+}
+
+.project-description a,
+.meta-list a {
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .detail-copy {
   display: grid;
   min-width: 0;
@@ -1158,7 +1259,9 @@ p {
   min-width: 0;
   margin: 0;
   color: var(--gray-100);
+  font-size: var(--body-text-size);
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .detail-socials {
@@ -1456,6 +1559,26 @@ body.has-lightbox {
     align-items: center;
   }
 
+  .project-detail,
+  .project-detail.is-expanded {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .project-detail .project-heading,
+  .project-detail .project-main-media,
+  .project-detail .project-body,
+  .project-detail.is-expanded .project-main-media,
+  .project-detail.is-expanded .project-body {
+    grid-column: 1;
+  }
+
+  .project-detail .project-heading { grid-row: 1; }
+  .project-detail .project-main-media,
+  .project-detail.is-expanded .project-main-media { grid-row: 2; }
+  .project-detail .project-body,
+  .project-detail.is-expanded .project-body { grid-row: 3; }
+
   .hero-copy {
     align-content: start;
     height: auto;
@@ -1543,6 +1666,14 @@ body.has-lightbox {
 
   .hero-title-mobile {
     display: block;
+    font-size: clamp(39px, 7.4vw, 62px);
+    line-height: 1.1;
+  }
+
+  .tags-desktop { display: none; }
+  .tags-mobile {
+    display: block;
+    line-height: 1.62;
   }
 
   .service-grid,
@@ -1575,7 +1706,6 @@ body.has-lightbox {
 
   .contact-strip p {
     max-width: 100%;
-    font-size: 14px;
   }
 
   .contact-strip .social-links {
@@ -1644,24 +1774,26 @@ body.has-lightbox {
 
   .footer {
     align-items: center;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     gap: 16px;
   }
 
-  .footer-logo img {
-    width: 118px;
+  .footer-logo {
+    display: none;
   }
 
   .footer-legal {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 2;
     justify-self: center;
     font-size: 12px;
   }
 
   .footer .social-links {
-    justify-content: flex-end;
-    margin-left: auto;
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+    margin-left: 0;
     gap: 14px;
   }
 

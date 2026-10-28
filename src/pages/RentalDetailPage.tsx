@@ -7,14 +7,19 @@ import { LoadingPage, NotFound } from "../components/ui";
 import { Lightbox, PhotoSurface } from "../components/media";
 import { formatPrice, rentalPhotos } from "../lib/utils";
 
-export function RentalDetailPage() {
+export function RentalDetailPage({ initialItem }: { initialItem?: RentalItemDetail }) {
   const { slug } = useParams();
-  const [item, setItem] = useState<RentalItemDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [item, setItem] = useState<RentalItemDetail | null>(initialItem?.slug === slug ? initialItem ?? null : null);
+  const [isLoading, setIsLoading] = useState(initialItem?.slug !== slug);
   const [activeMediaIndex, setActiveMediaIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (!slug) return;
+    if (initialItem?.slug === slug) {
+      setItem(initialItem);
+      setIsLoading(false);
+      return;
+    }
     const controller = new AbortController();
     let isCurrent = true;
     setIsLoading(true);
@@ -33,7 +38,7 @@ export function RentalDetailPage() {
       isCurrent = false;
       controller.abort();
     };
-  }, [slug]);
+  }, [slug, initialItem]);
 
   if (isLoading) return <LoadingPage title="Загрузка позиции" />;
   if (!item) return <NotFound />;
@@ -74,23 +79,18 @@ export function RentalDetailPage() {
         <div className="detail-copy">
           <span>{item.category.title}</span>
           <h1>{item.title}</h1>
-          <p>{item.detail_description || item.description || item.short_description}</p>
+          <p>{item.description || item.short_description}</p>
           <strong>{formatPrice(item)}</strong>
-          <dl className="meta-list">
-            <div>
-              <dt>Наличие</dt>
-              <dd>{item.status === "available" ? "Доступно" : "Уточнить"}</dd>
-            </div>
-            {item.attributes.map((attribute) => (
-              <div key={attribute.slug}>
-                <dt>{attribute.name}</dt>
-                <dd>
-                  {String(attribute.value)}
-                  {attribute.unit ? ` ${attribute.unit}` : ""}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {item.facts?.length ? (
+            <dl className="meta-list">
+              {item.facts.map((fact, index) => (
+                <div key={`${fact.label}-${index}`}>
+                  <dt>{fact.label}</dt>
+                  <dd dangerouslySetInnerHTML={{ __html: fact.value.replace(/\\n/g, "\n") }} />
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </div>
       <Lightbox items={mediaItems} activeIndex={activeMediaIndex} onClose={() => setActiveMediaIndex(null)} />

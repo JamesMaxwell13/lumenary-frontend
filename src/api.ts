@@ -1,11 +1,10 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/+$/, "");
-const API_ORIGIN = API_BASE_URL.startsWith("http") ? new URL(API_BASE_URL).origin : window.location.origin;
 
 export function mediaUrl(value: string | null) {
   if (!value) return null;
   if (value.startsWith("http")) return value;
-  if (value.startsWith("//")) return `${window.location.protocol}${value}`;
-  return `${API_ORIGIN}${value}`;
+  if (value.startsWith("//")) return `${typeof window === "undefined" ? "https:" : window.location.protocol}${value}`;
+  return value;
 }
 
 export type VideoStatus = {
@@ -20,6 +19,7 @@ export type VideoStatus = {
 export type VideoProvider = "none" | "file" | "direct_mp4" | "youtube" | "vimeo";
 
 export type HomePayload = {
+  seo: { title: string; description: string };
   hero: {
     title: string;
     title_mobile: string;
@@ -46,6 +46,8 @@ export type HomePayload = {
   projects: {
     title: string;
     page_intro: string;
+    seo_title: string;
+    seo_description: string;
     cta_title: string;
     cta_text: string;
   };
@@ -53,6 +55,8 @@ export type HomePayload = {
     title: string;
     search_label: string;
     page_intro: string;
+    seo_title: string;
+    seo_description: string;
     cta_title: string;
     cta_text: string;
   };
@@ -93,11 +97,7 @@ export type GalleryImage = {
 export type ProjectDetail = Project & {
   cover_image_original: string | null;
   description: string;
-  client: string;
-  production_year: number | null;
-  role: string;
-  detail_title: string;
-  detail_text: string;
+  facts: { label: string; value: string }[];
   seo_title: string;
   seo_description: string;
   published_at: string;
@@ -128,22 +128,27 @@ export type RentalItem = {
   status: "available" | "unavailable";
 };
 
-export type RentalAttributeValue = {
-  name: string;
-  slug: string;
-  type: string;
-  unit: string;
-  value: string | number | boolean | null;
-};
-
 export type RentalItemDetail = RentalItem & {
   main_image_original: string | null;
   description: string;
-  detail_description: string;
   seo_title: string;
   seo_description: string;
   gallery: GalleryImage[];
-  attributes: RentalAttributeValue[];
+  facts: { label: string; value: string }[];
+};
+
+export type BootstrapData = {
+  home: HomePayload;
+  contacts: ContactsPayload;
+  projectCategories: ProjectCategory[];
+  projects: Project[];
+  featuredProjects: Project[];
+  rentalCategories: RentalCategory[];
+  rentalPreviewItems: RentalItem[];
+  rentalCatalogItems?: RentalItem[];
+  projectDetail?: ProjectDetail;
+  rentalDetail?: RentalItemDetail;
+  notFoundPath?: string;
 };
 
 export type ContactsPayload = {

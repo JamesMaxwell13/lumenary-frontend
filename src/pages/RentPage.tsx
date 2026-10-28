@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { ContactsPayload, HomePayload, RentalCategory, RentalItem } from "../api";
 import { getRentalItems } from "../api";
@@ -9,17 +9,20 @@ export function RentPage({
   copy,
   categories,
   contacts,
+  initialItems,
 }: {
   copy: HomePayload["rental"];
   categories: RentalCategory[];
   contacts: ContactsPayload;
+  initialItems?: RentalItem[];
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [items, setItems] = useState<RentalItem[]>([]);
+  const [items, setItems] = useState<RentalItem[]>(initialItems ?? []);
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") ?? "");
   const [search, setSearch] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialItems);
   const [isContactStripVisible, setIsContactStripVisible] = useState(true);
+  const isFirstFetch = useRef(true);
 
   useEffect(() => {
     setSelectedCategory(searchParams.get("category") ?? "");
@@ -31,6 +34,10 @@ export function RentPage({
   }
 
   useEffect(() => {
+    if (isFirstFetch.current) {
+      isFirstFetch.current = false;
+      if (initialItems) return;
+    }
     setIsLoading(true);
     const controller = new AbortController();
     let isCurrent = true;

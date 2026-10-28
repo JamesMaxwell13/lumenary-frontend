@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { getContacts, getHome, getProjectCategories, getProjects, getRentalCategories, getRentalItems } from "./api";
-import type { ContactsPayload, HomePayload, Project, ProjectCategory, RentalCategory, RentalItem } from "./api";
+import type { BootstrapData, ContactsPayload, HomePayload, Project, ProjectCategory, RentalCategory, RentalItem } from "./api";
 import { Header, Footer, ScrollToHash, useActiveHomeSection } from "./components/layout";
 import { EmptyState, LoadingPage, NotFound } from "./components/ui";
 import { RENTAL_PREVIEW_LIMIT } from "./lib/content";
@@ -13,19 +13,20 @@ import { ProjectDetailPage } from "./pages/ProjectDetailPage";
 import { RentPage } from "./pages/RentPage";
 import { RentalDetailPage } from "./pages/RentalDetailPage";
 
-export default function App() {
+export default function App({ initialData }: { initialData?: BootstrapData }) {
   const location = useLocation();
-  const [home, setHome] = useState<HomePayload | null>(null);
-  const [contacts, setContacts] = useState<ContactsPayload | null>(null);
-  const [projectCategories, setProjectCategories] = useState<ProjectCategory[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [featuredProjects, setFeaturedProjects] = useState<Project[]>([]);
-  const [rentalCategories, setRentalCategories] = useState<RentalCategory[]>([]);
-  const [rentalPreviewItems, setRentalPreviewItems] = useState<RentalItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [home, setHome] = useState<HomePayload | null>(initialData?.home ?? null);
+  const [contacts, setContacts] = useState<ContactsPayload | null>(initialData?.contacts ?? null);
+  const [projectCategories, setProjectCategories] = useState<ProjectCategory[]>(initialData?.projectCategories ?? []);
+  const [projects, setProjects] = useState<Project[]>(initialData?.projects ?? []);
+  const [featuredProjects, setFeaturedProjects] = useState<Project[]>(initialData?.featuredProjects ?? []);
+  const [rentalCategories, setRentalCategories] = useState<RentalCategory[]>(initialData?.rentalCategories ?? []);
+  const [rentalPreviewItems, setRentalPreviewItems] = useState<RentalItem[]>(initialData?.rentalPreviewItems ?? []);
+  const [isLoading, setIsLoading] = useState(!initialData);
   const [apiWarning, setApiWarning] = useState("");
 
   useEffect(() => {
+    if (initialData) return;
     Promise.all([
       getHome(),
       getContacts(),
@@ -49,7 +50,7 @@ export default function App() {
         setApiWarning("УПС! Что-то пошло не так.. Мы скоро починим...");
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [initialData]);
 
   const activeHomeSection = useActiveHomeSection();
   const activeNavigationKey = useMemo<NavigationKey>(() => {
@@ -107,6 +108,7 @@ export default function App() {
               copy={home!.rental}
               categories={rentalCategories}
               contacts={contacts!}
+              initialItems={initialData?.rentalCatalogItems}
             />)
           }
         />
@@ -118,11 +120,12 @@ export default function App() {
               categories={projectCategories}
               initialProjects={projects}
               contacts={contacts!}
+              initialLoadComplete={Boolean(initialData)}
             />)
           }
         />
-        <Route path="/rent/:slug" element={pageContent(() => <RentalDetailPage />)} />
-        <Route path="/projects/:slug" element={pageContent(() => <ProjectDetailPage />)} />
+        <Route path="/rent/:slug" element={initialData?.notFoundPath === location.pathname ? <NotFound /> : pageContent(() => <RentalDetailPage initialItem={initialData?.rentalDetail} />)} />
+        <Route path="/projects/:slug" element={initialData?.notFoundPath === location.pathname ? <NotFound /> : pageContent(() => <ProjectDetailPage initialProject={initialData?.projectDetail} />)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {contacts ? <Footer contacts={contacts} /> : null}
