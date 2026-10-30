@@ -140,6 +140,13 @@ export function Lightbox({
   const currentItem = items[wrapIndex(currentIndex, items.length)];
   const currentSrc = currentItem.src ? mediaUrl(currentItem.src) : null;
   const currentPoster = currentItem.poster ? mediaUrl(currentItem.poster) : null;
+  const photoIndexes = items.flatMap((item, index) => item.type === "image" ? [index] : []);
+
+  function swipePhoto(direction: -1 | 1) {
+    const position = photoIndexes.indexOf(wrapIndex(currentIndex, items.length));
+    if (position < 0 || photoIndexes.length < 2) return;
+    setCurrentIndex(photoIndexes[wrapIndex(position + direction, photoIndexes.length)]);
+  }
 
   return (
     <div className="lightbox" ref={dialogRef} role="dialog" aria-modal="true" aria-label={currentItem.label} tabIndex={-1}>
@@ -180,7 +187,7 @@ export function Lightbox({
               poster={currentPoster}
             />
           ) : currentSrc ? (
-            <ZoomableImage key={currentSrc} src={currentSrc} alt={currentItem.label} />
+            <ZoomableImage key={currentSrc} src={currentSrc} alt={currentItem.label} onSwipe={swipePhoto} />
           ) : (
             <div className="lightbox-empty">PHOTO</div>
           )}
@@ -196,12 +203,13 @@ export function Lightbox({
 
 type ImageView = { scale: number; x: number; y: number };
 
-function ZoomableImage({ src, alt }: { src: string; alt: string }) {
+function ZoomableImage({ src, alt, onSwipe }: { src: string; alt: string; onSwipe: (direction: -1 | 1) => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const drag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
   const pinch = useRef<{ distance: number; scale: number; x: number; y: number; centerX: number; centerY: number } | null>(null);
+  const swipe = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState<ImageView>({ scale: 1, x: 0, y: 0 });
@@ -230,7 +238,11 @@ function ZoomableImage({ src, alt }: { src: string; alt: string }) {
     if (!loaded || (event.target instanceof Element && event.target.closest("button"))) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.current.size === 1 && event.pointerType === "touch" && viewRef.current.scale === 1) {
+      swipe.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    }
     if (pointers.current.size === 2) {
+      swipe.current = null;
       const [first, second] = [...pointers.current.values()];
       pinch.current = {
         distance: Math.hypot(first.x - second.x, first.y - second.y),
@@ -267,6 +279,13 @@ function ZoomableImage({ src, alt }: { src: string; alt: string }) {
   }
 
   function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const gesture = swipe.current;
+    if (gesture?.pointerId === event.pointerId && pointers.current.size === 1 && viewRef.current.scale === 1) {
+      const dx = event.clientX - gesture.x;
+      const dy = event.clientY - gesture.y;
+      if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.3) onSwipe(dx < 0 ? 1 : -1);
+    }
+    swipe.current = null;
     pointers.current.delete(event.pointerId);
     pinch.current = null;
     drag.current = null;
@@ -303,7 +322,7 @@ function ZoomableImage({ src, alt }: { src: string; alt: string }) {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={(event) => { swipe.current = null; onPointerUp(event); }}
       onDoubleClick={(event) => {
         if (!(event.target instanceof Element && event.target.closest("button"))) {
           changeScale(view.scale > 1 ? 1 : 2);

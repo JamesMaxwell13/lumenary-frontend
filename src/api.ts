@@ -125,7 +125,6 @@ export type RentalItem = {
   price_on_request: boolean;
   price_unit: string;
   main_image: string | null;
-  status: "available" | "unavailable";
 };
 
 export type RentalItemDetail = RentalItem & {
