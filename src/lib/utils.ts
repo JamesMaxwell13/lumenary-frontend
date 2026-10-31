@@ -50,7 +50,7 @@ export function wrapIndex(index: number, length: number) {
 
 export function formatPrice(item: RentalItem) {
   if (item.price_on_request || !item.price) return "Цена по запросу";
-  return `${Number(item.price).toLocaleString("ru-RU")} BYN${item.price_unit ? ` / ${item.price_unit}` : ""}`;
+  return `${Number(item.price).toLocaleString("ru-RU")} BYN / ${item.quantity_unit || "шт"} / сутки`;
 }
 
 export function mailto(contacts: ContactsPayload) {

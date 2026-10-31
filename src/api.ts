@@ -124,6 +124,7 @@ export type RentalItem = {
   price: string | null;
   price_on_request: boolean;
   price_unit: string;
+  quantity_unit: string;
   main_image: string | null;
 };
 
